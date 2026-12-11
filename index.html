@@ -1104,7 +1104,7 @@ body.modo-proyecto .idioma, .visor.abierto ~ .idioma { display: none; }
       '',
       'Made entirely by me.'] }
   ] };
-  PROYECTOS[14] = { titulo: 'marco polo x pinardi', partes: ['marco polo', 'x pinardi'], portada: 'img/proyectos/pinardi-04.webp', series: [
+  PROYECTOS[14] = { titulo: 'marco polo x pinardi', partes: ['marco polo', 'x pinardi'], sinPortada: true, series: [
     { nombre: 'marco polo x pinardi', fotos: ['pinardi-04', 'pinardi-03', 'pinardi-01', 'pinardi-02', 'pinardi-05'] }
   ] };
   PROYECTOS[13] = { titulo: 'running love', series: [
@@ -1215,7 +1215,7 @@ body.modo-proyecto .idioma, .visor.abierto ~ .idioma { display: none; }
     var port = el('div', 'pv-portada');
     var mini = document.querySelector('.proyecto[data-id="' + actualId + '"] .proyecto__foto img');
     // portada del proyecto: la foto entera (si existe), si no la miniatura de archive
-    var srcPortada = p.portada || (mini && mini.getAttribute('src'));
+    var srcPortada = p.sinPortada ? null : (p.portada || (mini && mini.getAttribute('src')));
     // el nombre partido a los lados de la foto, como "Patricia" y "Buján" en la página de inicio
     var partes = p.partes || (function () { var w = p.titulo.split(' '), m = Math.ceil(w.length / 2); return [w.slice(0, m).join(' '), w.slice(m).join(' ')]; })();
     var viejo = vista.querySelector('.pv-cubierta'); if (viejo) viejo.remove();
@@ -1248,7 +1248,9 @@ body.modo-proyecto .idioma, .visor.abierto ~ .idioma { display: none; }
       port.appendChild(nd2);
     }
     else port.appendChild(el('div', 'pv-portada__foto pv-vacia', 'portada'));
-    carrusel.appendChild(port);
+    // sin portada (marco polo x pinardi): al abrir el proyecto se entra directamente en el carrusel
+    if (!p.sinPortada) carrusel.appendChild(port);
+    else setTimeout(marcarSerie, 0);
     p.series.forEach(function (s, k) {
       if (esVideo(s)) return;
       // separador con el nombre de la serie; en móvil lleva debajo la ficha (en ordenador va a la izquierda)
@@ -1398,6 +1400,8 @@ body.modo-proyecto .idioma, .visor.abierto ~ .idioma { display: none; }
     if (vista_k < 0 && !movil && vista.classList.contains('pv--con-cubierta') && !vista.classList.contains('pv--en-cubierta')) {
       var c0 = carrusel.querySelector('.pv-cabecera'); if (c0) vista_k = Number(c0.dataset.serie);
     }
+    // sin portada: desde el principio ya se está en la colección
+    if (vista_k < 0 && actual && actual.sinPortada) { var cs = carrusel.querySelector('.pv-cabecera'); if (cs) vista_k = Number(cs.dataset.serie); }
     var cambio = vista_k !== serieActual;
     serieActual = vista_k;
     botonesSerie.forEach(function (b, j) { b.setAttribute('aria-pressed', j === vista_k ? 'true' : 'false'); });
